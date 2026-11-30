@@ -15,10 +15,10 @@ struct SettingsView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                Text("设置")
+                Text(L("设置"))
                     .font(.title3.bold())
                 Spacer()
-                Button("完成") { dismiss() }
+                Button(L("完成")) { dismiss() }
                     .keyboardShortcut(.defaultAction)
             }
             .padding(.horizontal, 20)
@@ -28,19 +28,19 @@ struct SettingsView: View {
 
             TabView {
                 generalPage
-                    .tabItem { Label("通用", systemImage: "gearshape") }
+                    .tabItem { Label(L("通用"), systemImage: "gearshape") }
                 displayPage
-                    .tabItem { Label("显示方式", systemImage: "macwindow.on.rectangle") }
+                    .tabItem { Label(L("显示方式"), systemImage: "macwindow.on.rectangle") }
                 monitorPage
-                    .tabItem { Label("资源监控与预警", systemImage: "gauge.with.dots.needle.67percent") }
+                    .tabItem { Label(L("资源监控与预警"), systemImage: "gauge.with.dots.needle.67percent") }
                 mcpPage
-                    .tabItem { Label("AI Agent 接入（MCP）", systemImage: "point.3.connected.trianglepath.dotted") }
+                    .tabItem { Label(L("AI Agent 接入（MCP）"), systemImage: "point.3.connected.trianglepath.dotted") }
                 apiPage
-                    .tabItem { Label("本地 API", systemImage: "network") }
+                    .tabItem { Label(L("本地 API"), systemImage: "network") }
                 dataPage
-                    .tabItem { Label("数据与日志", systemImage: "folder") }
+                    .tabItem { Label(L("数据与日志"), systemImage: "folder") }
                 aboutPage
-                    .tabItem { Label("关于", systemImage: "info.circle") }
+                    .tabItem { Label(L("关于"), systemImage: "info.circle") }
             }
             .padding(.horizontal, 8)
             .padding(.top, 4)
@@ -77,8 +77,8 @@ struct SettingsView: View {
 
     private var generalPage: some View {
         Form {
-            Section("语言") {
-                Picker("界面语言", selection: Binding(
+            Section(header: Text(L("语言"))) {
+                Picker(L("界面语言"), selection: Binding(
                     get: { store.settings.language },
                     set: { model.setLanguage($0) }
                 )) {
@@ -89,8 +89,8 @@ struct SettingsView: View {
                 .pickerStyle(.radioGroup)
             }
 
-            Section("启动与退出") {
-                Toggle("开机自动启动应用", isOn: $launchAtLogin)
+            Section(header: Text(L("启动与退出"))) {
+                Toggle(L("开机自动启动应用"), isOn: $launchAtLogin)
                     .onChange(of: launchAtLogin) { _, newValue in
                         guard launchAtLogin != model.launchAtLoginEnabled else { return }
                         if let message = model.setLaunchAtLogin(newValue) {
@@ -101,7 +101,7 @@ struct SettingsView: View {
                         }
                     }
 
-                Toggle("退出应用时停止所有由本应用启动的服务", isOn: Binding(
+                Toggle(L("退出应用时停止所有由本应用启动的服务"), isOn: Binding(
                     get: { store.settings.stopServicesOnQuit },
                     set: { newValue in
                         var settings = store.settings
@@ -110,7 +110,7 @@ struct SettingsView: View {
                     }
                 ))
 
-                Text("关闭主窗口后应用继续驻留，已启动的服务保持运行；在终端等应用外部启动的服务不受此项影响。")
+                Text(L("关闭主窗口后应用继续驻留，已启动的服务保持运行；在终端等应用外部启动的服务不受此项影响。"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -122,8 +122,8 @@ struct SettingsView: View {
 
     private var displayPage: some View {
         Form {
-            Section("应用图标位置") {
-                Picker("显示方式", selection: Binding(
+            Section(header: Text(L("应用图标位置"))) {
+                Picker(L("显示方式"), selection: Binding(
                     get: { store.settings.displayMode },
                     set: { model.setDisplayMode($0) }
                 )) {
@@ -138,13 +138,13 @@ struct SettingsView: View {
                     .foregroundStyle(.secondary)
             }
 
-            Section("菜单栏图标权限") {
-                Text("macOS 26（Tahoe）起，第三方应用需在「系统设置 › 菜单栏 › 允许在菜单栏中显示」中开启后，菜单栏图标才会出现；若图标被拖出菜单栏，系统会自动关闭该开关。")
+            Section(header: Text(L("菜单栏图标权限"))) {
+                Text(L("macOS 26（Tahoe）起，第三方应用需在「系统设置 › 菜单栏 › 允许在菜单栏中显示」中开启后，菜单栏图标才会出现；若图标被拖出菜单栏，系统会自动关闭该开关。"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
 
-                Button("打开菜单栏设置") { openMenuBarSettings() }
+                Button(L("打开菜单栏设置")) { openMenuBarSettings() }
             }
         }
         .formStyle(.grouped)
@@ -154,8 +154,8 @@ struct SettingsView: View {
 
     private var monitorPage: some View {
         Form {
-            Section("指标刷新") {
-                LabeledContent("指标刷新间隔") {
+            Section(header: Text(L("指标刷新"))) {
+                LabeledContent(L("指标刷新间隔")) {
                     Stepper(value: Binding(
                         get: { store.settings.refreshInterval },
                         set: { model.updateRefreshInterval($0) }
@@ -166,13 +166,13 @@ struct SettingsView: View {
                     .fixedSize()
                 }
 
-                Text("主界面列表展示运行中服务的 CPU、GPU、内存占用与运行时长。GPU 为系统整体占用（macOS 不提供按进程统计），无法获取时显示「—」。")
+                Text(L("主界面列表展示运行中服务的 CPU、GPU、内存占用与运行时长。GPU 为系统整体占用（macOS 不提供按进程统计），无法获取时显示「—」。"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
 
-            Section("菜单栏状态显示") {
-                Text("在顶部菜单栏显示系统整体占用，每项可独立开关并设置各自的刷新间隔。需在「显示方式」中保留菜单栏图标。")
+            Section(header: Text(L("菜单栏状态显示"))) {
+                Text(L("在顶部菜单栏显示系统整体占用，每项可独立开关并设置各自的刷新间隔。需在「显示方式」中保留菜单栏图标。"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
 
@@ -181,14 +181,14 @@ struct SettingsView: View {
                 }
             }
 
-            Section("预警规则") {
-                Toggle("启用资源预警", isOn: alertBinding(\.enabled))
+            Section(header: Text(L("预警规则"))) {
+                Toggle(L("启用资源预警"), isOn: alertBinding(\.enabled))
 
                 metricRuleRow(L("CPU 阈值"), keyPath: \.cpu)
                 metricRuleRow(L("GPU 阈值"), keyPath: \.gpu)
                 metricRuleRow(L("内存阈值"), keyPath: \.memory)
 
-                LabeledContent("持续时间") {
+                LabeledContent(L("持续时间")) {
                     Stepper(value: alertBinding(\.durationSeconds), in: 5...3600, step: 5) {
                         Text(L("连续超过 %d 秒", store.settings.alert.durationSeconds))
                             .monospacedDigit()
@@ -197,25 +197,25 @@ struct SettingsView: View {
                     .disabled(!store.settings.alert.enabled)
                 }
 
-                Text("指标连续超过阈值达到设定时长后提醒一次，恢复后自动解除；服务停止或重启会重置计时。")
+                Text(L("指标连续超过阈值达到设定时长后提醒一次，恢复后自动解除；服务停止或重启会重置计时。"))
                     .font(.caption2)
                     .foregroundStyle(.secondary)
             }
 
-            Section("提醒方式（可多选）") {
-                Toggle("Dock 角标 / 菜单栏图标（预警时图标变红）", isOn: alertBinding(\.channelDockBadge))
-                Toggle("系统通知", isOn: alertBinding(\.channelNotification))
-                Toggle("Webhook 消息推送", isOn: alertBinding(\.channelWebhook))
+            Section(header: Text(L("提醒方式（可多选）"))) {
+                Toggle(L("Dock 角标 / 菜单栏图标（预警时图标变红）"), isOn: alertBinding(\.channelDockBadge))
+                Toggle(L("系统通知"), isOn: alertBinding(\.channelNotification))
+                Toggle(L("Webhook 消息推送"), isOn: alertBinding(\.channelWebhook))
 
                 if store.settings.alert.channelWebhook {
-                    Picker("推送渠道", selection: alertBinding(\.webhookKind)) {
+                    Picker(L("推送渠道"), selection: alertBinding(\.webhookKind)) {
                         ForEach(WebhookKind.allCases, id: \.self) { kind in
                             Text(kind.displayName).tag(kind)
                         }
                     }
 
                     TextField(
-                        "推送地址",
+                        L("推送地址"),
                         text: alertBinding(\.webhookURL),
                         prompt: Text(store.settings.alert.webhookKind.placeholder)
                     )
@@ -234,8 +234,8 @@ struct SettingsView: View {
 
     private var mcpPage: some View {
         Form {
-            Section("MCP 配置") {
-                Text("复制下面的配置，粘贴到支持 MCP 的客户端（Cursor、Claude Desktop、Trae 等）的 MCP 配置中，即可用 MCP 工具注册、启停和查看服务。配置不含 Token，smctl 会自动读取本机 Token。")
+            Section(header: Text(L("MCP 配置"))) {
+                Text(L("复制下面的配置，粘贴到支持 MCP 的客户端（Cursor、Claude Desktop、Trae 等）的 MCP 配置中，即可用 MCP 工具注册、启停和查看服务。配置不含 Token，smctl 会自动读取本机 Token。"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
 
@@ -254,17 +254,17 @@ struct SettingsView: View {
                     )
 
                 HStack(spacing: 8) {
-                    Button("复制 MCP 配置") {
+                    Button(L("复制 MCP 配置")) {
                         NSPasteboard.general.clearContents()
                         NSPasteboard.general.setString(mcpConfig, forType: .string)
                         model.showToast(L("MCP 配置已复制到剪贴板"))
                     }
-                    Text("应用需保持运行；命令路径固定在不含空格的目录中，改名、移动或重新安装应用后依然可用")
+                    Text(L("应用需保持运行；命令路径固定在不含空格的目录中，改名、移动或重新安装应用后依然可用"))
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 }
 
-                Text("MCP 工具：list_services、start_service、stop_service、restart_service、add_service、remove_service、get_logs、get_metrics")
+                Text(L("MCP 工具：list_services、start_service、stop_service、restart_service、add_service、remove_service、get_logs、get_metrics"))
                     .font(.caption2)
                     .foregroundStyle(.secondary)
             }
@@ -276,18 +276,18 @@ struct SettingsView: View {
 
     private var apiPage: some View {
         Form {
-            Section("连接信息") {
-                LabeledContent("监听端口") {
+            Section(header: Text(L("连接信息"))) {
+                LabeledContent(L("监听端口")) {
                     HStack(spacing: 8) {
                         TextField("", text: $portText, prompt: Text("47821"))
                             .textFieldStyle(.roundedBorder)
                             .frame(width: 90)
                             .font(.system(.body, design: .monospaced))
-                        Button("应用") { applyPort() }
+                        Button(L("应用")) { applyPort() }
                     }
                 }
 
-                LabeledContent("状态") {
+                LabeledContent(L("状态")) {
                     HStack(spacing: 6) {
                         Circle()
                             .fill(model.apiStatusColor)
@@ -297,7 +297,7 @@ struct SettingsView: View {
                     }
                 }
 
-                LabeledContent("地址") {
+                LabeledContent(L("地址")) {
                     Text(model.apiBaseURL)
                         .font(.system(.body, design: .monospaced))
                         .textSelection(.enabled)
@@ -310,13 +310,13 @@ struct SettingsView: View {
                             .textSelection(.enabled)
                         Button(L(tokenVisible ? "隐藏" : "显示")) { tokenVisible.toggle() }
                             .controlSize(.small)
-                        Button("复制") {
+                        Button(L("复制")) {
                             NSPasteboard.general.clearContents()
                             NSPasteboard.general.setString(model.token, forType: .string)
                             model.showToast(L("Token 已复制到剪贴板"))
                         }
                         .controlSize(.small)
-                        Button("重置") {
+                        Button(L("重置")) {
                             model.regenerateToken()
                             errorMessage = nil
                         }
@@ -325,12 +325,12 @@ struct SettingsView: View {
                 }
             }
 
-            Section("调用示例") {
-                Text("API 仅监听 127.0.0.1，所有请求需携带 X-API-Token。AI Agent 可通过该接口注册、移除、启停服务。")
+            Section(header: Text(L("调用示例"))) {
+                Text(L("API 仅监听 127.0.0.1，所有请求需携带 X-API-Token。AI Agent 可通过该接口注册、移除、启停服务。"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
 
-                Text("注册规则：id 为 2-64 位字母/数字/.-_ 且全局唯一；command 必填；workingDirectory 必填且必须是已存在的绝对路径（不接受 ~ 或相对路径）；group 可填分组 ID 或名称，不存在时自动创建。")
+                Text(L("注册规则：id 为 2-64 位字母/数字/.-_ 且全局唯一；command 必填；workingDirectory 必填且必须是已存在的绝对路径（不接受 ~ 或相对路径）；group 可填分组 ID 或名称，不存在时自动创建。"))
                     .font(.caption2)
                     .foregroundStyle(.secondary)
 
@@ -356,8 +356,8 @@ struct SettingsView: View {
 
     private var dataPage: some View {
         Form {
-            Section("存储位置") {
-                LabeledContent("配置存储") {
+            Section(header: Text(L("存储位置"))) {
+                LabeledContent(L("配置存储")) {
                     HStack(spacing: 8) {
                         Text(store.root.path)
                             .font(.system(size: 10, design: .monospaced))
@@ -365,12 +365,12 @@ struct SettingsView: View {
                             .textSelection(.enabled)
                             .lineLimit(1)
                             .truncationMode(.middle)
-                        Button("打开") { NSWorkspace.shared.open(store.root) }
+                        Button(L("打开")) { NSWorkspace.shared.open(store.root) }
                             .controlSize(.small)
                     }
                 }
 
-                LabeledContent("日志目录") {
+                LabeledContent(L("日志目录")) {
                     HStack(spacing: 8) {
                         Text(store.logsDirectory.path)
                             .font(.system(size: 10, design: .monospaced))
@@ -378,12 +378,12 @@ struct SettingsView: View {
                             .textSelection(.enabled)
                             .lineLimit(1)
                             .truncationMode(.middle)
-                        Button("打开") { NSWorkspace.shared.open(store.logsDirectory) }
+                        Button(L("打开")) { NSWorkspace.shared.open(store.logsDirectory) }
                             .controlSize(.small)
                     }
                 }
 
-                Text("服务配置以 state.json 保存在本机；每个服务的运行输出写入日志目录下的 <服务 id>.log。")
+                Text(L("服务配置以 state.json 保存在本机；每个服务的运行输出写入日志目录下的 <服务 id>.log。"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -408,7 +408,7 @@ struct SettingsView: View {
                         Text(L("版本 %@ · macOS 14 及以上 · 完全本地运行", APIRouter.version))
                             .font(.caption)
                             .foregroundStyle(.secondary)
-                        Text("面向 AI Agent 的 macOS 本地服务管家：把散落在终端里的本地服务集中注册，一键启停、异常自动重启，并统一查看 CPU、GPU、内存与运行时长，支持资源预警与 AI Agent 接入。")
+                        Text(L("面向 AI Agent 的 macOS 本地服务管家：把散落在终端里的本地服务集中注册，一键启停、异常自动重启，并统一查看 CPU、GPU、内存与运行时长，支持资源预警与 AI Agent 接入。"))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -416,7 +416,7 @@ struct SettingsView: View {
                 }
             }
 
-            Section("能力") {
+            Section(header: Text(L("能力"))) {
                 aboutLine(L("服务管理"), L("启动 / 停止 / 重启、分组与置顶、批量操作、外部进程识别"))
                 aboutLine(L("运行监控"), L("CPU / GPU / 内存 / 运行时长，每 %d 秒刷新", store.settings.refreshInterval))
                 aboutLine(L("资源预警"), L("阈值 + 持续时间触发，支持 Dock 角标、系统通知、Webhook（企微 / 微信 / Bark）"))
@@ -424,7 +424,7 @@ struct SettingsView: View {
                 aboutLine(L("隐私"), L("配置、日志、Token 均保存在本机，不上传任何数据"))
             }
 
-            Section("数据目录") {
+            Section(header: Text(L("数据目录"))) {
                 Text(store.root.path)
                     .font(.system(size: 10, design: .monospaced))
                     .foregroundStyle(.secondary)

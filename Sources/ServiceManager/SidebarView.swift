@@ -51,7 +51,7 @@ struct SidebarView: View {
                 })
             }
 
-            Section("分组") {
+            Section(header: Text(L("分组"))) {
                 ForEach(store.orderedGroups) { group in
                     SidebarGroupRow(
                         group: group,
@@ -63,23 +63,23 @@ struct SidebarView: View {
                         model.moveService(id: serviceID, toGroup: group.id)
                     })
                     .contextMenu {
-                        Button("批量启动") { runBatch(.start, group: group) }
-                        Button("批量停止") { runBatch(.stop, group: group) }
-                        Button("批量重启") { runBatch(.restart, group: group) }
+                        Button(L("批量启动")) { runBatch(.start, group: group) }
+                        Button(L("批量停止")) { runBatch(.stop, group: group) }
+                        Button(L("批量重启")) { runBatch(.restart, group: group) }
                         Divider()
                         if store.pinnedGroupID == group.id {
-                            Button("取消置顶") {
+                            Button(L("取消置顶")) {
                                 store.unpinGroup()
                                 model.showToast(L("已取消置顶：%@", group.name))
                             }
                         } else {
-                            Button("置顶分组") {
+                            Button(L("置顶分组")) {
                                 store.pinGroup(id: group.id)
                                 model.showToast(L("已置顶：%@", group.name))
                             }
                         }
-                        Button("重命名…") { groupSheet = .rename(group) }
-                        Button("删除分组", role: .destructive) { deleteTarget = group }
+                        Button(L("重命名…")) { groupSheet = .rename(group) }
+                        Button(L("删除分组"), role: .destructive) { deleteTarget = group }
                     }
                 }
             }
@@ -92,9 +92,9 @@ struct SidebarView: View {
                 Button {
                     groupSheet = .create
                 } label: {
-                    Label("新建分组", systemImage: "folder.badge.plus")
+                    Label(L("新建分组"), systemImage: "folder.badge.plus")
                 }
-                .help("新建分组")
+                .help(L("新建分组"))
             }
         }
         .sheet(item: $groupSheet) { sheet in
@@ -130,7 +130,7 @@ struct SidebarView: View {
             ),
             titleVisibility: .visible
         ) {
-            Button("删除分组", role: .destructive) {
+            Button(L("删除分组"), role: .destructive) {
                 if let group = deleteTarget {
                     if case .group(let selectedID)? = model.selection, selectedID == group.id {
                         model.selection = .all
@@ -140,9 +140,9 @@ struct SidebarView: View {
                 }
                 deleteTarget = nil
             }
-            Button("取消", role: .cancel) { deleteTarget = nil }
+            Button(L("取消"), role: .cancel) { deleteTarget = nil }
         } message: {
-            Text("组内服务会移动到「未分组」，服务配置不会被删除。")
+            Text(L("组内服务会移动到「未分组」，服务配置不会被删除。"))
         }
     }
 
@@ -229,7 +229,7 @@ private struct SidebarGroupRow: View {
                 Image(systemName: "pin.fill")
                     .font(.system(size: 9))
                     .foregroundStyle(.orange)
-                    .help("已置顶")
+                    .help(L("已置顶"))
             }
             Spacer()
             Text("\(count)")
@@ -294,7 +294,7 @@ private struct GroupNameSheet: View {
             Text(title)
                 .font(.headline)
 
-            TextField("分组名称", text: $name)
+            TextField(L("分组名称"), text: $name)
                 .textFieldStyle(.roundedBorder)
                 .onSubmit(save)
 
@@ -306,8 +306,8 @@ private struct GroupNameSheet: View {
 
             HStack {
                 Spacer()
-                Button("取消") { dismiss() }
-                Button("保存", action: save)
+                Button(L("取消")) { dismiss() }
+                Button(L("保存"), action: save)
                     .keyboardShortcut(.defaultAction)
                     .buttonStyle(.borderedProminent)
                     .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)

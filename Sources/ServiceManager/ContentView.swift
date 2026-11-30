@@ -41,9 +41,9 @@ private struct MissingContentView: View {
 
     var body: some View {
         VStack(spacing: 12) {
-            Text("服务已不存在")
+            Text(L("服务已不存在"))
                 .font(.headline)
-            Button("关闭") { dismiss() }
+            Button(L("关闭")) { dismiss() }
         }
         .padding(40)
         .frame(width: 320, height: 180)

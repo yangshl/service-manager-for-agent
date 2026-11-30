@@ -67,7 +67,7 @@ struct ServiceListView: View {
         }
         .background(Color(nsColor: .windowBackgroundColor))
         .navigationTitle("Service Manager for Agent")
-        .searchable(text: $searchText, placement: .toolbar, prompt: "搜索服务名称、标识或命令")
+        .searchable(text: $searchText, placement: .toolbar, prompt: Text(L("搜索服务名称、标识或命令")))
         .toolbar {
             ToolbarItemGroup(placement: .primaryAction) {
                 Button {
@@ -76,16 +76,16 @@ struct ServiceListView: View {
                     }
                     model.showToast(L("已刷新全部服务状态"))
                 } label: {
-                    Label("刷新全部", systemImage: "arrow.clockwise")
+                    Label(L("刷新全部"), systemImage: "arrow.clockwise")
                 }
-                .help("刷新全部服务状态")
+                .help(L("刷新全部服务状态"))
 
                 Button {
                     model.route = .settings
                 } label: {
-                    Label("设置", systemImage: "gearshape")
+                    Label(L("设置"), systemImage: "gearshape")
                 }
-                .help("设置")
+                .help(L("设置"))
             }
         }
         .confirmationDialog(
@@ -96,15 +96,15 @@ struct ServiceListView: View {
             ),
             titleVisibility: .visible
         ) {
-            Button("删除", role: .destructive) {
+            Button(L("删除"), role: .destructive) {
                 if let service = pendingDelete {
                     model.delete(service)
                 }
                 pendingDelete = nil
             }
-            Button("取消", role: .cancel) { pendingDelete = nil }
+            Button(L("取消"), role: .cancel) { pendingDelete = nil }
         } message: {
-            Text("若服务正在运行会先尝试停止，配置将从本地删除。")
+            Text(L("若服务正在运行会先尝试停止，配置将从本地删除。"))
         }
     }
 
@@ -121,20 +121,20 @@ struct ServiceListView: View {
             Spacer()
 
             Menu {
-                Button("全部启动") { runBatch(.start) }
-                Button("全部停止") { runBatch(.stop) }
-                Button("全部重启") { runBatch(.restart) }
+                Button(L("全部启动")) { runBatch(.start) }
+                Button(L("全部停止")) { runBatch(.stop) }
+                Button(L("全部重启")) { runBatch(.restart) }
             } label: {
-                Label("批量操作", systemImage: "square.stack.3d.down.right")
+                Label(L("批量操作"), systemImage: "square.stack.3d.down.right")
             }
             .fixedSize()
             .disabled(scopedServices.isEmpty)
-            .help("对当前分组的服务执行批量操作")
+            .help(L("对当前分组的服务执行批量操作"))
 
             Button {
                 model.route = .addService
             } label: {
-                Label("添加服务", systemImage: "plus")
+                Label(L("添加服务"), systemImage: "plus")
             }
             .buttonStyle(.borderedProminent)
         }
@@ -191,7 +191,7 @@ struct ServiceListView: View {
                 Button {
                     model.route = .addService
                 } label: {
-                    Label("添加服务", systemImage: "plus")
+                    Label(L("添加服务"), systemImage: "plus")
                 }
                 .buttonStyle(.borderedProminent)
             }

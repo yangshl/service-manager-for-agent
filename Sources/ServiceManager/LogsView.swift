@@ -32,20 +32,20 @@ struct LogsView: View {
 
                 Spacer()
 
-                Toggle("自动刷新", isOn: $follow)
+                Toggle(L("自动刷新"), isOn: $follow)
                     .toggleStyle(.switch)
                     .controlSize(.small)
 
-                Button("清空") {
+                Button(L("清空")) {
                     runtime.clearLog(id: service.id)
                     reload()
                 }
 
-                Button("打开日志文件") {
+                Button(L("打开日志文件")) {
                     NSWorkspace.shared.activateFileViewerSelecting([runtime.logFileURL(service.id)])
                 }
 
-                Button("关闭") { dismiss() }
+                Button(L("关闭")) { dismiss() }
                     .keyboardShortcut(.cancelAction)
             }
             .padding(.horizontal, 16)

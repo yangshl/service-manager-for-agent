@@ -75,19 +75,19 @@ struct ServiceRowView: View {
                         Image(systemName: "bolt.fill")
                             .font(.system(size: 9))
                             .foregroundStyle(.yellow)
-                            .help("应用启动时自动启动")
+                            .help(L("应用启动时自动启动"))
                     }
                     if service.restartOnCrash {
                         Image(systemName: "arrow.triangle.2.circlepath")
                             .font(.system(size: 9))
                             .foregroundStyle(.secondary)
-                            .help("异常退出后自动重启")
+                            .help(L("异常退出后自动重启"))
                     }
                     if !alertingMetrics.isEmpty {
                         Image(systemName: "exclamationmark.triangle.fill")
                             .font(.system(size: 10))
                             .foregroundStyle(.red)
-                            .help("资源占用超过预警阈值")
+                            .help(L("资源占用超过预警阈值"))
                     }
 
                     Spacer(minLength: 0)
@@ -194,25 +194,25 @@ struct ServiceRowView: View {
         .onDrag {
             NSItemProvider(object: service.id as NSString)
         }
-        .help("拖动到左侧分组可快速调整归属")
+        .help(L("拖动到左侧分组可快速调整归属"))
         .contextMenu {
-            Button("编辑…", action: onEdit)
-            Button("查看日志", action: onLogs)
-            Button("刷新状态", action: onRefresh)
+            Button(L("编辑…"), action: onEdit)
+            Button(L("查看日志"), action: onLogs)
+            Button(L("刷新状态"), action: onRefresh)
             Divider()
-            Button("启动") { onStart() }
+            Button(L("启动")) { onStart() }
                 .disabled(!canStart)
-            Button("停止") { onStop() }
+            Button(L("停止")) { onStop() }
                 .disabled(!canStop)
-            Button("重启") { onRestart() }
+            Button(L("重启")) { onRestart() }
                 .disabled(!canRestart)
             Divider()
-            Button("复制唯一标识") {
+            Button(L("复制唯一标识")) {
                 NSPasteboard.general.clearContents()
                 NSPasteboard.general.setString(service.id, forType: .string)
             }
             Divider()
-            Button("删除服务", role: .destructive, action: onDelete)
+            Button(L("删除服务"), role: .destructive, action: onDelete)
         }
     }
 

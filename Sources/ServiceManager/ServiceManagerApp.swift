@@ -20,10 +20,10 @@ struct ServiceManagerApp: App {
         .windowToolbarStyle(.unified(showsTitle: true))
         .commands {
             CommandGroup(replacing: .newItem) {}
-            CommandMenu("服务") {
-                Button("添加服务") { model.route = .addService }
+            CommandMenu(L("服务")) {
+                Button(L("添加服务")) { model.route = .addService }
                     .keyboardShortcut("n", modifiers: [.command])
-                Button("刷新全部") {
+                Button(L("刷新全部")) {
                     for service in model.store.services {
                         model.runtime.refresh(service)
                     }
@@ -31,10 +31,10 @@ struct ServiceManagerApp: App {
                 }
                 .keyboardShortcut("r", modifiers: [.command])
                 Divider()
-                Button("服务列表面板") {
+                Button(L("服务列表面板")) {
                     model.toggleServicePanel()
                 }
-                Button("设置…") { model.route = .settings }
+                Button(L("设置…")) { model.route = .settings }
                     .keyboardShortcut(",", modifiers: [.command])
             }
         }

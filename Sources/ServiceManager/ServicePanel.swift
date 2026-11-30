@@ -390,10 +390,10 @@ struct ServicePanelView: View {
             Image(systemName: "square.stack.3d.up.slash")
                 .font(.system(size: 28, weight: .light))
                 .foregroundStyle(PanelPalette.faint)
-            Text("还没有服务")
+            Text(L("还没有服务"))
                 .font(.system(size: 12))
                 .foregroundStyle(PanelPalette.sub)
-            Button("打开主界面") {
+            Button(L("打开主界面")) {
                 openMain()
             }
             .buttonStyle(.plain)
@@ -408,7 +408,7 @@ struct ServicePanelView: View {
             Button {
                 openMain()
             } label: {
-                Text("打开主界面")
+                Text(L("打开主界面"))
                     .font(.system(size: 11.5, weight: .semibold))
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity)
@@ -429,7 +429,7 @@ struct ServicePanelView: View {
             }
             .buttonStyle(.plain)
 
-            Button("设置") {
+            Button(L("设置")) {
                 ServicePanelController.shared.close()
                 model.showSettings()
             }
@@ -438,7 +438,7 @@ struct ServicePanelView: View {
             .foregroundStyle(PanelPalette.sub)
             .padding(.horizontal, 4)
 
-            Button("退出") {
+            Button(L("退出")) {
                 model.quitApp()
             }
             .buttonStyle(.plain)
@@ -566,7 +566,7 @@ private struct ServicePanelRow: View {
                                     .fill(PanelPalette.red.opacity(0.12))
                             )
                     } else if !isRunning {
-                        Text("已停止")
+                        Text(L("已停止"))
                             .font(.system(size: 9))
                             .foregroundStyle(PanelPalette.faint)
                     }

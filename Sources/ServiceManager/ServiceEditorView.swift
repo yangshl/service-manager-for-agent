@@ -75,7 +75,7 @@ struct ServiceEditorView: View {
                 Text(L(isNew ? "添加服务" : "编辑服务"))
                     .font(.title3.bold())
                 Spacer()
-                Button("关闭") { dismiss() }
+                Button(L("关闭")) { dismiss() }
                     .keyboardShortcut(.cancelAction)
             }
             .padding(.horizontal, 20)
@@ -85,11 +85,11 @@ struct ServiceEditorView: View {
 
             ScrollView {
                 Form {
-                    Section("基本信息") {
-                        TextField("服务名称", text: $draft.name, prompt: Text("例如：本地 API"))
+                    Section(header: Text(L("基本信息"))) {
+                        TextField(L("服务名称"), text: $draft.name, prompt: Text(L("例如：本地 API")))
                             .textFieldStyle(.roundedBorder)
 
-                        TextField("唯一标识", text: $draft.id, prompt: Text("例如：my-api"))
+                        TextField(L("唯一标识"), text: $draft.id, prompt: Text(L("例如：my-api")))
                             .textFieldStyle(.roundedBorder)
                             .font(.system(.body, design: .monospaced))
                             .disabled(!isNew)
@@ -101,9 +101,9 @@ struct ServiceEditorView: View {
                             .foregroundStyle(.secondary)
                     }
 
-                    Section("命令与目录") {
+                    Section(header: Text(L("命令与目录"))) {
                         VStack(alignment: .leading, spacing: 4) {
-                            Text("启动命令")
+                            Text(L("启动命令"))
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                             TextEditor(text: $draft.command)
@@ -122,7 +122,7 @@ struct ServiceEditorView: View {
                         }
 
                         VStack(alignment: .leading, spacing: 4) {
-                            Text("停止命令（可选）")
+                            Text(L("停止命令（可选）"))
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                             TextEditor(text: $draft.stopCommand)
@@ -138,48 +138,48 @@ struct ServiceEditorView: View {
                                                 .strokeBorder(Color.primary.opacity(0.12))
                                         )
                                 )
-                            Text("留空时默认向进程组发送 SIGTERM，3 秒后强制结束。")
+                            Text(L("留空时默认向进程组发送 SIGTERM，3 秒后强制结束。"))
                                 .font(.caption2)
                                 .foregroundStyle(.secondary)
                         }
 
                         HStack(spacing: 8) {
-                            TextField("工作目录（绝对路径）", text: $draft.workingDirectory)
+                            TextField(L("工作目录（绝对路径）"), text: $draft.workingDirectory)
                                 .textFieldStyle(.roundedBorder)
                                 .font(.system(.body, design: .monospaced))
-                            Button("选择…") { chooseDirectory() }
+                            Button(L("选择…")) { chooseDirectory() }
                         }
 
-                        Text("必须是已存在的绝对路径（以 / 开头），例如 /Users/you/code/api；不接受 ~ 或相对路径。")
+                        Text(L("必须是已存在的绝对路径（以 / 开头），例如 /Users/you/code/api；不接受 ~ 或相对路径。"))
                             .font(.caption2)
                             .foregroundStyle(.secondary)
 
                         TextField(
-                            "访问地址（可选）",
+                            L("访问地址（可选）"),
                             text: $draft.webURL,
                             prompt: Text("https://localhost:3000")
                         )
                         .textFieldStyle(.roundedBorder)
                         .font(.system(.body, design: .monospaced))
 
-                        Text("服务运行时，列表与任务栏面板会显示打开图标，点击即可用浏览器访问该地址。")
+                        Text(L("服务运行时，列表与任务栏面板会显示打开图标，点击即可用浏览器访问该地址。"))
                             .font(.caption2)
                             .foregroundStyle(.secondary)
                     }
 
-                    Section("分组与启动规则") {
-                        Picker("所属分组", selection: $draft.groupID) {
-                            Text("未分组").tag("")
+                    Section(header: Text(L("分组与启动规则"))) {
+                        Picker(L("所属分组"), selection: $draft.groupID) {
+                            Text(L("未分组")).tag("")
                             ForEach(store.groups) { group in
                                 Text(group.name).tag(group.id)
                             }
                         }
 
-                        Toggle("应用启动时自动启动", isOn: $draft.autoStart)
-                        Toggle("异常退出后自动重启（最多 5 次）", isOn: $draft.restartOnCrash)
+                        Toggle(L("应用启动时自动启动"), isOn: $draft.autoStart)
+                        Toggle(L("异常退出后自动重启（最多 5 次）"), isOn: $draft.restartOnCrash)
                     }
 
-                    Section("环境变量") {
+                    Section(header: Text(L("环境变量"))) {
                         TextEditor(text: $draft.environmentText)
                             .font(.system(size: 11, design: .monospaced))
                             .frame(height: 70)
@@ -193,13 +193,13 @@ struct ServiceEditorView: View {
                                             .strokeBorder(Color.primary.opacity(0.12))
                                     )
                             )
-                        Text("每行一个，格式 KEY=VALUE，例如 PORT=3000。")
+                        Text(L("每行一个，格式 KEY=VALUE，例如 PORT=3000。"))
                             .font(.caption2)
                             .foregroundStyle(.secondary)
                     }
 
-                    Section("备注") {
-                        TextField("备注（可选）", text: $draft.notes)
+                    Section(header: Text(L("备注"))) {
+                        TextField(L("备注（可选）"), text: $draft.notes)
                             .textFieldStyle(.roundedBorder)
                     }
 
@@ -219,12 +219,12 @@ struct ServiceEditorView: View {
 
             HStack {
                 if !isNew {
-                    Button("查看日志") {
+                    Button(L("查看日志")) {
                         model.route = .logs(draft.id)
                     }
                 }
                 Spacer()
-                Button("取消") { dismiss() }
+                Button(L("取消")) { dismiss() }
                 Button(L(isNew ? "添加" : "保存")) { save() }
                     .keyboardShortcut(.defaultAction)
                     .buttonStyle(.borderedProminent)
