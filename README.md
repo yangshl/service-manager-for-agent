@@ -53,6 +53,60 @@ xattr -dr com.apple.quarantine "dist/Service Manager for Agent.app"
 5. **Manage from anywhere** — the menu bar icon and the Dock context menu open the service list, the main window and Quit.
 6. **Read logs** — open the log viewer from the row menu, or open the log file directly.
 
+## Make your AI agent register services automatically
+
+Registering services by hand is optional — the real goal is to let the agent do it. Add the rule below to your agent's instruction file so every long-running local service it creates shows up in Service Manager.
+
+The app must be running (menu bar icon visible) so `smctl` can reach the local API. The stable CLI path has no spaces in the app name, so MCP clients keep working after the app is renamed, moved or rebuilt.
+
+### Rule to paste into your agent
+
+```markdown
+## Local services
+
+Whenever you start a long-running local service (dev server, MCP server, worker,
+bot, app backed by a database, etc.), register it with Service Manager instead
+of leaving it in a bare terminal.
+
+- CLI: "$HOME/Library/Application Support/ServiceManager/bin/smctl"
+- Check first: run `smctl status` and reuse/update the existing entry instead
+  of registering a duplicate.
+- Register:
+  smctl add --id <slug> --name "<Name>" --command "<start command>" \
+    --dir <absolute working directory> [--url <http(s) URL>] \
+    [--group <Group>] [--restart] [--env KEY=VALUE]
+- Start and stop it through the manager: `smctl start <id>` / `smctl stop <id>`.
+- `<slug>` must be 2-64 characters, start with a letter or digit, and contain
+  only letters, digits, `.`, `_` and `-`.
+- `--dir` must be an existing absolute path; never use `~` or a relative path.
+- Prefer the MCP tools when they are available: list_services, add_service,
+  start_service, stop_service, restart_service, get_logs, get_metrics.
+- Report the service id and URL when you are done.
+```
+
+### Where to add it
+
+| Agent | Instruction / rule location | MCP configuration |
+| --- | --- | --- |
+| **Claude Code** | `CLAUDE.md` at the repo root, or `~/.claude/CLAUDE.md` for all projects | `claude mcp add service-manager -- "/Users/<you>/Library/Application Support/ServiceManager/bin/smctl" mcp` |
+| **Claude Desktop** | Project/global instructions, or a paragraph in the conversation | `~/Library/Application Support/Claude/claude_desktop_config.json` (`"command"` = absolute `smctl` path, `"args": ["mcp"]`) |
+| **Cursor** | `.cursor/rules/service-manager.mdc` (project rules) | `.cursor/mcp.json` (same `mcpServers` block) |
+| **Trae** | Settings › Rules (user or project rules), e.g. `.trae/rules/service-manager.md` | Settings › MCP › Add, same `mcpServers` block |
+| **WorkBuddy** | Custom instructions / project memory — paste the rule text above | If it can run shell commands, the rule is enough; otherwise add it as an MCP server |
+| **Codex, Windsurf, Cline, …** | Any global or project instruction file (`AGENTS.md`, `WIND_BREEZE` rules, custom instructions, …) | Use the same `mcpServers` block if MCP is supported |
+
+### Verify it worked
+
+```bash
+# The agent should have registered something like this
+smctl status
+
+# It should also be visible in the app and the menu bar panel
+open "/Applications/Service Manager for Agent.app"
+```
+
+Tip: when an agent only has shell access, the rule above is sufficient — `smctl` talks to the running app over the local API, so the service is registered, started, monitored and alertable exactly as if you had added it in the UI.
+
 ## Connect your AI agent
 
 ### MCP (stdio)
