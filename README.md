@@ -102,7 +102,7 @@ of leaving it in a bare terminal.
 smctl status
 
 # It should also be visible in the app and the menu bar panel
-open "/Applications/Service Manager for Agent.app"
+open "dist/Service Manager for Agent.app"   # or /Applications for an installed build
 ```
 
 Tip: when an agent only has shell access, the rule above is sufficient — `smctl` talks to the running app over the local API, so the service is registered, started, monitored and alertable exactly as if you had added it in the UI.
