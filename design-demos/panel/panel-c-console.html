@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Panel C · 终端状态舱</title>
+<style>
+  :root {
+    --bg: #0a0c0b;
+    --panel: #0e1210;
+    --line: rgba(88,214,141,.16);
+    --text: #d7e4da;
+    --sub: #6f8478;
+    --green: #52d985;
+    --amber: #f2b24a;
+    --red: #ff6b5e;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 344px; height: 440px; }
+  body {
+    font-family: "SF Mono", Menlo, "PingFang SC", monospace;
+    color: var(--text);
+    background: radial-gradient(120% 100% at 50% -20%, #16211a 0%, #0a0c0b 60%);
+    padding: 10px;
+  }
+  .panel {
+    width: 324px; height: 420px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    box-shadow: 0 0 0 1px rgba(0,0,0,.6), 0 24px 60px rgba(0,0,0,.6);
+    display: flex; flex-direction: column;
+    overflow: hidden;
+    position: relative;
+  }
+  .scan {
+    position: absolute; inset: 0; pointer-events: none;
+    background: repeating-linear-gradient(180deg, rgba(255,255,255,.016) 0 1px, transparent 1px 3px);
+  }
+  header {
+    padding: 11px 12px 8px;
+    display: flex; align-items: center; gap: 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  .brand { font-size: 10.5px; color: var(--green); letter-spacing: .08em; }
+  .cursor {
+    display: inline-block; width: 6px; height: 11px;
+    background: var(--green); opacity: .85; margin-left: 2px;
+    animation: blink 1.1s steps(1) infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+  .spacer { flex: 1; }
+  .clock { font-size: 9.5px; color: var(--sub); font-variant-numeric: tabular-nums; }
+  .statline {
+    display: flex; gap: 10px; padding: 7px 12px;
+    font-size: 9.5px; color: var(--sub);
+    border-bottom: 1px solid var(--line);
+  }
+  .statline b { color: var(--text); font-weight: 600; }
+  .cols {
+    display: grid; grid-template-columns: 1fr auto;
+    padding: 5px 12px 3px;
+    font-size: 8.5px; color: #4d5c53; letter-spacing: .08em;
+  }
+  .list { flex: 1; padding: 0 8px; overflow: hidden; }
+  .svc {
+    padding: 8px 4px 7px;
+    border-bottom: 1px dashed rgba(88,214,141,.12);
+  }
+  .svc:last-child { border-bottom: 0; }
+  .line1 { display: flex; align-items: center; gap: 6px; }
+  .mark { color: var(--green); font-size: 10px; }
+  .name { font-size: 11.5px; font-weight: 600; letter-spacing: .01em; }
+  .meta { font-size: 9px; color: var(--sub); margin-left: auto; font-variant-numeric: tabular-nums; }
+  .line2 {
+    margin-top: 4px; display: flex; align-items: center; gap: 8px;
+    font-size: 9px; color: #a8b8ad; font-variant-numeric: tabular-nums;
+  }
+  .meter { color: #2f6b47; letter-spacing: -.5px; }
+  .meter .on { color: var(--green); }
+  .meter.warn .on { color: var(--amber); }
+  .meter.crit .on { color: var(--red); }
+  .svc.alert {
+    background: linear-gradient(90deg, rgba(255,107,94,.07), transparent 70%);
+    box-shadow: inset 2px 0 0 var(--red);
+  }
+  .svc.alert .mark { color: var(--red); }
+  .svc.alert .name { color: #ffd9d3; }
+  .alarm { color: var(--red); font-size: 9px; }
+  .kbd { color: var(--sub); }
+  .stopped-label {
+    padding: 10px 12px 2px; font-size: 8.5px; color: #48584e;
+    letter-spacing: .12em;
+  }
+  .svc.stopped { opacity: .5; border-bottom: 0; padding-top: 6px; }
+  .svc.stopped .mark { color: #5c7062; }
+  .svc.stopped .name { font-weight: 500; }
+  footer {
+    border-top: 1px solid var(--line); padding: 9px 12px 11px;
+    display: flex; align-items: center; gap: 12px;
+    font-size: 9.5px; color: var(--sub);
+  }
+  footer .key {
+    color: var(--green); border: 1px solid var(--line);
+    border-radius: 4px; padding: 1px 4px; font-size: 8.5px;
+  }
+  footer .right { margin-left: auto; color: var(--red); }
+</style>
+</head>
+<body>
+  <div class="panel">
+    <div class="scan"></div>
+    <header>
+      <span class="brand">SERVICE_MANAGER</span><span class="cursor"></span>
+      <span class="spacer"></span>
+      <span class="clock">14:52:07</span>
+    </header>
+
+    <div class="statline">
+      <span>RUN <b>3/3</b></span>
+      <span>CPU <b>31%</b></span>
+      <span>GPU <b>64%</b></span>
+      <span>MEM <b>4.1G</b></span>
+      <span style="margin-left:auto">TICK 3s</span>
+    </div>
+
+    <div class="cols"><span>SERVICE</span><span>UPTIME</span></div>
+
+    <div class="list">
+      <div class="svc">
+        <div class="line1">
+          <span class="mark">●</span><span class="name">n8n</span>
+          <span class="meta">PID 4123</span>
+        </div>
+        <div class="line2">
+          <span class="meter"><span class="on">██</span>░░░░░░</span>
+          <span>CPU 12%</span><span>MEM 486M</span>
+          <span class="kbd" style="margin-left:auto">04:12</span>
+        </div>
+      </div>
+
+      <div class="svc alert">
+        <div class="line1">
+          <span class="mark">!</span><span class="name">web-api</span>
+          <span class="meta">PID 5120</span>
+        </div>
+        <div class="line2">
+          <span class="meter crit"><span class="on">█████████</span>░</span>
+          <span>CPU 96%</span><span>MEM 1.2G</span>
+          <span class="alarm" style="margin-left:auto">ALERT 120s</span>
+        </div>
+      </div>
+
+      <div class="svc">
+        <div class="line1">
+          <span class="mark">●</span><span class="name">ollama</span>
+          <span class="meta">PID 3877</span>
+        </div>
+        <div class="line2">
+          <span class="meter warn"><span class="on">██████</span>░░░░</span>
+          <span>GPU 64%</span><span>MEM 2.4G</span>
+          <span class="kbd" style="margin-left:auto">1d02</span>
+        </div>
+      </div>
+
+      <div class="stopped-label">— STOPPED —</div>
+
+      <div class="svc stopped">
+        <div class="line1">
+          <span class="mark">○</span><span class="name">docs-site</span>
+          <span class="meta">LAST 2d</span>
+        </div>
+        <div class="line2">
+          <span class="kbd">[R] RUN</span><span class="kbd">LOG 42.1K</span>
+        </div>
+      </div>
+
+      <div class="svc stopped">
+        <div class="line1">
+          <span class="mark">○</span><span class="name">redis</span>
+          <span class="meta">LAST 5h</span>
+        </div>
+        <div class="line2">
+          <span class="kbd">[R] RUN</span><span class="kbd">LOG 8.3K</span>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <span><span class="key">⏎</span> 主界面</span>
+      <span><span class="key">S</span> 设置</span>
+      <span class="right"><span class="key" style="color:#ff6b5e;border-color:rgba(255,107,94,.35)">Q</span> 退出</span>
+    </footer>
+  </div>
+</body>
+</html>

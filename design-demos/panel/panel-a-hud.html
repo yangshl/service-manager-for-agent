@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Panel A · 状态仪表盘</title>
+<style>
+  :root {
+    --bg: #141518;
+    --card: rgba(255,255,255,.055);
+    --line: rgba(255,255,255,.09);
+    --text: #f2f3f5;
+    --sub: #9a9ea6;
+    --green: #43d17a;
+    --red: #ff5f57;
+    --amber: #ffb340;
+    --blue: #5b9dff;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 344px; height: 440px; }
+  body {
+    font-family: -apple-system, "PingFang SC", sans-serif;
+    color: var(--text);
+    background:
+      radial-gradient(120% 80% at 18% 0%, #2a2f3a 0%, #141518 52%, #0d0e10 100%);
+    padding: 10px;
+  }
+  .panel {
+    width: 324px; height: 420px;
+    border-radius: 16px;
+    background: linear-gradient(180deg, rgba(38,41,47,.92), rgba(22,24,28,.95));
+    border: 1px solid var(--line);
+    box-shadow: 0 22px 60px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.06);
+    display: flex; flex-direction: column;
+    overflow: hidden;
+    backdrop-filter: blur(30px);
+  }
+  header {
+    padding: 14px 14px 10px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .live-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 0 4px rgba(67,209,122,.14);
+  }
+  .title { font-size: 13px; font-weight: 600; letter-spacing: .02em; }
+  .count { font-size: 10px; color: var(--sub); margin-left: 2px; }
+  .spacer { flex: 1; }
+  .icon-btn {
+    width: 24px; height: 24px; border-radius: 7px;
+    display: grid; place-items: center;
+    color: #b9bdc5; background: transparent; border: 0;
+  }
+  .icon-btn:hover { background: rgba(255,255,255,.08); }
+  .summary {
+    margin: 0 14px 10px; padding: 8px 10px;
+    border: 1px solid var(--line); border-radius: 9px;
+    background: rgba(255,255,255,.035);
+    display: flex; justify-content: space-between;
+    font-size: 10px; color: var(--sub);
+  }
+  .summary b { color: #dfe2e7; font-weight: 600; }
+  .list { flex: 1; overflow: hidden; padding: 0 8px; }
+  .row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 8px; border-radius: 10px;
+  }
+  .row + .row { margin-top: 2px; }
+  .row:hover { background: rgba(255,255,255,.04); }
+  .glyph {
+    width: 30px; height: 30px; border-radius: 9px;
+    display: grid; place-items: center;
+    background: rgba(255,255,255,.06);
+    border: 1px solid var(--line);
+    font-size: 11px; font-weight: 600; color: #cfd3da;
+    font-variant-numeric: tabular-nums;
+  }
+  .row.alert .glyph { color: var(--red); border-color: rgba(255,95,87,.35); background: rgba(255,95,87,.08); }
+  .meta { flex: 1; min-width: 0; }
+  .name-line { display: flex; align-items: center; gap: 6px; }
+  .name { font-size: 12.5px; font-weight: 600; }
+  .tag { font-size: 9px; color: var(--sub); padding: 1px 5px; border-radius: 4px; background: rgba(255,255,255,.06); }
+  .alert-tag { font-size: 9px; color: var(--red); padding: 1px 5px; border-radius: 4px; background: rgba(255,95,87,.12); }
+  .sub {
+    margin-top: 3px; display: flex; align-items: center; gap: 8px;
+    font-size: 9.5px; color: var(--sub);
+    font-variant-numeric: tabular-nums;
+  }
+  .metric { display: inline-flex; align-items: center; gap: 3px; }
+  .bar { width: 34px; height: 3px; border-radius: 2px; background: rgba(255,255,255,.1); overflow: hidden; }
+  .bar i { display: block; height: 100%; border-radius: 2px; background: var(--blue); }
+  .bar.warn i { background: var(--amber); }
+  .bar.crit i { background: var(--red); }
+  .bar.gpu i { background: #a78bfa; }
+  .actions { display: flex; gap: 4px; opacity: .75; }
+  .act {
+    width: 22px; height: 22px; border-radius: 6px;
+    display: grid; place-items: center;
+    background: rgba(255,255,255,.06);
+    color: #c7cbd2;
+  }
+  .act.stop { color: #ff8a84; }
+  .act.play { color: #6fe3a1; }
+  .section {
+    display: flex; align-items: center; gap: 8px;
+    padding: 12px 10px 4px;
+    font-size: 9px; color: #737881; letter-spacing: .06em;
+  }
+  .section::after { content: ""; flex: 1; height: 1px; background: rgba(255,255,255,.06); }
+  .row.stopped { opacity: .62; }
+  .row.stopped .glyph { color: #8b9099; }
+  footer {
+    padding: 10px 12px 12px; border-top: 1px solid var(--line);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .primary {
+    flex: 1; height: 30px; border-radius: 8px;
+    display: grid; place-items: center;
+    background: linear-gradient(180deg, #4f8df7, #3c74d8);
+    color: white; font-size: 11.5px; font-weight: 600;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.22);
+  }
+  .ghost { font-size: 10.5px; color: var(--sub); padding: 6px 4px; }
+  svg { display: block; }
+</style>
+</head>
+<body>
+  <div class="panel">
+    <header>
+      <span class="live-dot"></span>
+      <span class="title">服务管家</span>
+      <span class="count">3/3 运行中</span>
+      <span class="spacer"></span>
+      <button class="icon-btn" title="刷新">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 4v7h-7"/></svg>
+      </button>
+      <button class="icon-btn" title="关闭">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </header>
+
+    <div class="summary">
+      <span>CPU <b>31%</b></span>
+      <span>GPU <b>64%</b></span>
+      <span>内存 <b>4.1 GB</b></span>
+      <span>3 秒刷新</span>
+    </div>
+
+    <div class="list">
+      <div class="row">
+        <div class="glyph">n8</div>
+        <div class="meta">
+          <div class="name-line"><span class="name">n8n</span><span class="tag">Automation</span></div>
+          <div class="sub">
+            <span class="metric"><span class="bar"><i style="width:12%"></i></span>12%</span>
+            <span>486 MB</span>
+            <span>4h 12m</span>
+          </div>
+        </div>
+        <div class="actions">
+          <span class="act stop"><svg width="9" height="9" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></span>
+          <span class="act"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 4v7h-7"/></svg></span>
+        </div>
+      </div>
+
+      <div class="row alert">
+        <div class="glyph">API</div>
+        <div class="meta">
+          <div class="name-line"><span class="name">Web API</span><span class="alert-tag">CPU 96%</span></div>
+          <div class="sub">
+            <span class="metric"><span class="bar crit"><i style="width:96%"></i></span>96%</span>
+            <span>1.2 GB</span>
+            <span>12m</span>
+          </div>
+        </div>
+        <div class="actions">
+          <span class="act stop"><svg width="9" height="9" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></span>
+          <span class="act"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 4v7h-7"/></svg></span>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="glyph">OL</div>
+        <div class="meta">
+          <div class="name-line"><span class="name">Ollama</span><span class="tag">Local AI</span></div>
+          <div class="sub">
+            <span class="metric"><span class="bar"><i style="width:3%"></i></span>3%</span>
+            <span class="metric"><span class="bar gpu"><i style="width:64%"></i></span>GPU 64%</span>
+            <span>2.4 GB</span>
+          </div>
+        </div>
+        <div class="actions">
+          <span class="act stop"><svg width="9" height="9" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></span>
+          <span class="act"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 4v7h-7"/></svg></span>
+        </div>
+      </div>
+
+      <div class="section">已停止 2</div>
+
+      <div class="row stopped">
+        <div class="glyph">DOC</div>
+        <div class="meta">
+          <div class="name-line"><span class="name">Docs Site</span><span class="tag">Docs</span></div>
+          <div class="sub"><span>上次运行 2 天前</span><span>PID —</span></div>
+        </div>
+        <div class="actions">
+          <span class="act play"><svg width="9" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5l11 7-11 7z"/></svg></span>
+        </div>
+      </div>
+
+      <div class="row stopped">
+        <div class="glyph">RD</div>
+        <div class="meta">
+          <div class="name-line"><span class="name">Redis</span><span class="tag">Data</span></div>
+          <div class="sub"><span>上次运行 5 小时前</span><span>PID —</span></div>
+        </div>
+        <div class="actions">
+          <span class="act play"><svg width="9" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5l11 7-11 7z"/></svg></span>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <div class="primary">打开主界面</div>
+      <span class="ghost">设置</span>
+      <span class="ghost" style="color:#ff8a84">退出</span>
+    </footer>
+  </div>
+</body>
+</html>
