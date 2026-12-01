@@ -80,14 +80,14 @@ for ARCH in "${ARCH_LIST[@]}"; do
         -I "$OUT" -L "$OUT" -lServiceManagerCore \
         "$ROOT"/Sources/ServiceManager/*.swift \
         -framework SwiftUI -framework AppKit -framework ServiceManagement \
-        -framework Network -framework Security -framework UserNotifications \
+        -framework Network -framework Security -framework UserNotifications -framework IOKit \
         -o "$OUT/bin/ServiceManager"
 
     swiftc -sdk "$SDK" -target "$TARGET" -O \
         -module-name smctl \
         -I "$OUT" -L "$OUT" -lServiceManagerCore \
         "$ROOT"/Sources/smctl/main.swift \
-        -framework Network -framework Security \
+        -framework Network -framework Security -framework IOKit \
         -o "$OUT/bin/smctl"
 
     echo "==> [$ARCH] 编译完成"

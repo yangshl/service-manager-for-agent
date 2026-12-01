@@ -168,7 +168,7 @@ final class MenuBarMetricsController {
         isSamplingGPU = true
         let cacheSeconds = TimeInterval(max(1, settings[.gpu].refreshInterval))
 
-        // SystemGPUSampler 会启动 ioreg 子进程，不能阻塞主线程
+        // SystemGPUSampler 内部走 IOKit，仍在后台线程采样，避免影响主线程
         DispatchQueue.global(qos: .utility).async { [weak self] in
             let percent = SystemGPUSampler.percent(cacheSeconds: cacheSeconds)
             Task { @MainActor [weak self] in

@@ -1,5 +1,6 @@
 import Darwin
 import Foundation
+import IOKit
 
 // MARK: - 采样目标
 
@@ -61,7 +62,8 @@ public enum ProcessMetricsSampler {
 // MARK: - GPU 采样
 
 /// macOS 不提供按进程的 GPU 统计，这里读取系统整体 GPU 利用率。
-/// 取不到时返回 nil（界面显示「—」），失败后 30 秒内不再重试，避免频繁启动子进程。
+/// 直接通过 IOKit 读取 IOAccelerator 的 PerformanceStatistics（与 Stats 项目一致），
+/// 不再启动 ioreg 子进程；取不到时返回 nil（界面显示「—」）。
 public enum SystemGPUSampler {
     private static let lock = NSLock()
     private static var cachedValue: Double?
@@ -76,7 +78,7 @@ public enum SystemGPUSampler {
         lock.unlock()
 
         if let attempt, now.timeIntervalSince(attempt) < max(0.5, cacheSeconds) { return cached }
-        if let failure, now.timeIntervalSince(failure) < 30 { return nil }
+        if let failure, now.timeIntervalSince(failure) < 10 { return nil }
 
         let value = readPercent()
         lock.lock()
@@ -87,57 +89,40 @@ public enum SystemGPUSampler {
         return value
     }
 
+    /// 读取所有 IOAccelerator 中最大的利用率
     private static func readPercent() -> Double? {
-        let process = Process()
-        process.executableURL = URL(fileURLWithPath: "/usr/sbin/ioreg")
-        process.arguments = ["-r", "-d", "1", "-c", "IOAccelerator", "-a"]
-        let pipe = Pipe()
-        process.standardOutput = pipe
-        process.standardError = FileHandle.nullDevice
-        do {
-            try process.run()
-        } catch {
+        guard let matching = IOServiceMatching("IOAccelerator") else { return nil }
+        var iterator: io_iterator_t = 0
+        guard IOServiceGetMatchingServices(kIOMainPortDefault, matching, &iterator) == KERN_SUCCESS else {
             return nil
         }
-
-        // ioreg 偶发卡住，超时后直接终止，避免阻塞指标采样
-        let deadline = Date().addingTimeInterval(2.5)
-        while process.isRunning && Date() < deadline {
-            usleep(50_000)
-        }
-        if process.isRunning {
-            kill(process.processIdentifier, SIGKILL)
-        }
-        let data = pipe.fileHandleForReading.readDataToEndOfFile()
-        process.waitUntilExit()
-        guard !data.isEmpty,
-              let plist = try? PropertyListSerialization.propertyList(from: data, options: [], format: nil) else {
-            return nil
-        }
-
-        let entries: [Any]
-        if let array = plist as? [Any] {
-            entries = array
-        } else {
-            entries = [plist]
-        }
+        defer { IOObjectRelease(iterator) }
 
         var best: Double?
-        for case let entry as [String: Any] in entries {
-            guard let statistics = entry["PerformanceStatistics"] as? [String: Any] else { continue }
-            for key in ["Device Utilization %", "GPU Activity(%)", "GPU Activity %"] {
-                let value: Double?
-                if let number = statistics[key] as? NSNumber {
-                    value = number.doubleValue
-                } else if let raw = statistics[key] as? String {
-                    value = Double(raw)
-                } else {
-                    value = nil
-                }
-                if let value {
-                    best = max(best ?? 0, min(100, max(0, value)))
+        var service = IOIteratorNext(iterator)
+        while service != 0 {
+            if let statistics = IORegistryEntryCreateCFProperty(
+                service,
+                "PerformanceStatistics" as CFString,
+                kCFAllocatorDefault,
+                0
+            )?.takeRetainedValue() as? [String: Any] {
+                for key in ["Device Utilization %", "GPU Activity(%)", "GPU Activity %"] {
+                    let value: Double?
+                    if let number = statistics[key] as? NSNumber {
+                        value = number.doubleValue
+                    } else if let raw = statistics[key] as? String {
+                        value = Double(raw)
+                    } else {
+                        value = nil
+                    }
+                    if let value {
+                        best = max(best ?? 0, min(100, max(0, value)))
+                    }
                 }
             }
+            IOObjectRelease(service)
+            service = IOIteratorNext(iterator)
         }
         return best
     }
@@ -146,7 +131,7 @@ public enum SystemGPUSampler {
 // MARK: - 系统整体指标（菜单栏显示）
 
 /// 系统整体 CPU / 内存 / 磁盘采样，供菜单栏状态项使用。
-/// 采样均为轻量系统调用；GPU 复用 SystemGPUSampler（会启动子进程，需在后台线程调用）。
+/// 采样均为轻量系统调用；GPU 通过 IOKit 读取，可在后台线程调用。
 public final class SystemMetricsSampler {
     private let lock = NSLock()
     private var lastCPUTicks: (user: UInt64, system: UInt64, idle: UInt64, nice: UInt64)?
