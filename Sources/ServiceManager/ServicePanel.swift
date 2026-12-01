@@ -291,6 +291,8 @@ struct ServicePanelView: View {
             Text(L("%d/%d 运行中", runningCount, store.services.count))
                 .font(.system(size: 10))
                 .foregroundStyle(PanelPalette.sub)
+                .lineLimit(1)
+                .fixedSize()
 
             Spacer()
 
@@ -554,11 +556,14 @@ private struct ServicePanelRow: View {
                         .font(.system(size: 12.5, weight: .semibold))
                         .foregroundStyle(PanelPalette.text)
                         .lineLimit(1)
+                        .truncationMode(.tail)
 
                     if !alerting.isEmpty {
                         Text(alertLabel)
                             .font(.system(size: 9, weight: .medium))
                             .foregroundStyle(PanelPalette.red)
+                            .lineLimit(1)
+                            .fixedSize()
                             .padding(.horizontal, 5)
                             .padding(.vertical, 1)
                             .background(
@@ -569,45 +574,46 @@ private struct ServicePanelRow: View {
                         Text(L("已停止"))
                             .font(.system(size: 9))
                             .foregroundStyle(PanelPalette.faint)
+                            .lineLimit(1)
+                            .fixedSize()
                     }
                 }
 
                 if isRunning {
-                    HStack(spacing: 8) {
-                        HStack(spacing: 4) {
-                            metricBar(cpuPercent, color: cpuBarColor)
-                            Text(String(format: "%.0f%%", cpuPercent))
-                                .font(.system(size: 9, design: .monospaced))
-                                .foregroundStyle(PanelPalette.sub)
-                        }
+                    HStack(spacing: 7) {
+                        metricBar(cpuPercent, color: cpuBarColor)
+                        Text(String(format: "%.0f%%", cpuPercent))
                         if let gpu = metrics?.gpuPercent, gpu >= 1 {
-                            HStack(spacing: 4) {
-                                metricBar(gpu, color: PanelPalette.purple)
-                                Text(String(format: "GPU %.0f%%", gpu))
-                                    .font(.system(size: 9, design: .monospaced))
-                                    .foregroundStyle(PanelPalette.sub)
-                            }
+                            Text(String(format: "GPU %.0f%%", gpu))
                         }
+                        Spacer(minLength: 2)
                         Text(ServiceRowView.formatBytes(metrics?.memoryBytes ?? 0))
-                            .font(.system(size: 9, design: .monospaced))
-                            .foregroundStyle(PanelPalette.sub)
                         Text(ServiceRowView.formatUptime(metrics?.uptime ?? 0))
-                            .font(.system(size: 9, design: .monospaced))
                             .foregroundStyle(PanelPalette.faint)
                     }
+                    .font(.system(size: 9, design: .monospaced))
+                    .foregroundStyle(PanelPalette.sub)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
                 } else {
                     HStack(spacing: 8) {
                         Text(service.id)
                             .font(.system(size: 9, design: .monospaced))
                             .foregroundStyle(PanelPalette.faint)
+                            .lineLimit(1)
+                            .truncationMode(.middle)
                         if let pid = status.pid {
                             Text("PID \(pid)")
                                 .font(.system(size: 9, design: .monospaced))
                                 .foregroundStyle(PanelPalette.faint)
+                                .lineLimit(1)
+                                .fixedSize()
                         }
                     }
                 }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .layoutPriority(1)
 
             Spacer(minLength: 4)
 
