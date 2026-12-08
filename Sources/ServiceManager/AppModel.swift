@@ -37,6 +37,8 @@ enum APIState: Equatable {
 @MainActor
 final class AppModel: ObservableObject {
     static weak var current: AppModel?
+    /// SwiftUI 生命周期下 NSApp.delegate 是内部代理，需由 AppDelegate 显式注册
+    static weak var appDelegate: AppDelegate?
 
     let store: ServiceStore
     let runtime: ServiceRuntime
@@ -188,7 +190,7 @@ final class AppModel: ObservableObject {
         var settings = store.settings
         settings.menuBarMetrics = metrics
         store.updateSettings(settings)
-        (NSApp.delegate as? AppDelegate)?.applyMenuBarMetrics()
+        AppModel.appDelegate?.applyMenuBarMetrics()
     }
 
     func updateAlertSettings(_ alert: AlertSettings) {
@@ -210,7 +212,7 @@ final class AppModel: ObservableObject {
     func refreshAlertBadge() {
         let alert = store.settings.alert
         let count = alert.enabled && alert.channelDockBadge ? alertingMetrics.count : 0
-        (NSApp.delegate as? AppDelegate)?.updateAlertBadge(count)
+        AppModel.appDelegate?.updateAlertBadge(count)
     }
 
     private func clearAlertState(for id: String) {
@@ -451,7 +453,7 @@ final class AppModel: ObservableObject {
     }
 
     func applyDisplayMode() {
-        (NSApp.delegate as? AppDelegate)?.applyDisplayMode()
+        AppModel.appDelegate?.applyDisplayMode()
     }
 
     /// 切换界面语言（立即生效并持久化）
@@ -462,7 +464,7 @@ final class AppModel: ObservableObject {
         var settings = store.settings
         settings.language = language
         store.updateSettings(settings)
-        (NSApp.delegate as? AppDelegate)?.applyLanguage()
+        AppModel.appDelegate?.applyLanguage()
     }
 
     func registerMainWindowOpener(_ action: @escaping () -> Void) {

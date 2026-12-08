@@ -10,6 +10,7 @@ final class MenuBarMetricsController {
     private var timers: [MenuBarMetricKind: Timer] = [:]
     private var renderedText: [MenuBarMetricKind: String] = [:]
     private var isSamplingGPU = false
+    private var isStopped = false
     /// 阻止 App Nap 节流后台定时器，否则 CPU 只能采到一次基线、始终显示「—」
     private var activityToken: NSObjectProtocol?
 
@@ -28,17 +29,20 @@ final class MenuBarMetricsController {
         AppModel.current?.store.settings.displayMode.showsMenuBarIcon ?? true
     }
 
-    /// 按当前设置与显示方式重建状态项与定时器
+    /// 按当前设置与显示方式切换状态项显示。
+    /// 参考 Stats 的做法：状态项的创建与移除都放到主线程异步执行，
+    /// 且 autosaveName 必须在状态项创建后的下一个主循环再设置，
+    /// 否则系统会沿用旧的隐藏状态，导致运行中新增的指标不显示。
     func apply() {
+        isStopped = false
         var visibleCount = 0
         for kind in MenuBarMetricKind.allCases {
             let setting = settings[kind]
             if showsInMenuBar && setting.enabled {
                 visibleCount += 1
-                ensureItem(for: kind)
-                schedule(kind: kind, interval: setting.refreshInterval)
+                showItem(for: kind, interval: setting.refreshInterval)
             } else {
-                removeItem(for: kind)
+                hideItem(for: kind)
             }
         }
         updateActivity(active: visibleCount > 0)
@@ -51,6 +55,7 @@ final class MenuBarMetricsController {
     }
 
     func stop() {
+        isStopped = true
         for timer in timers.values { timer.invalidate() }
         timers.removeAll()
         for kind in Array(items.keys) { removeItem(for: kind) }
@@ -72,19 +77,39 @@ final class MenuBarMetricsController {
 
     // MARK: - 状态项
 
-    private func ensureItem(for kind: MenuBarMetricKind) {
-        guard items[kind] == nil else { return }
-        let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-        item.autosaveName = "ServiceManagerMetric-\(kind.rawValue)"
-        item.isVisible = true
-        if let button = item.button {
-            button.imagePosition = .imageOnly
-            button.image = makeTwoLineImage(label: kind.displayName, value: "—")
-            button.target = self
-            button.action = #selector(openMainWindow)
-            button.toolTip = L("%@ 占用", kind.displayName)
+    private func showItem(for kind: MenuBarMetricKind, interval: Int) {
+        if let item = items[kind] {
+            item.length = NSStatusItem.variableLength
+            item.button?.isHidden = false
+            schedule(kind: kind, interval: interval)
+            return
         }
-        items[kind] = item
+
+        DispatchQueue.main.async { [weak self] in
+            guard let self, !self.isStopped, self.items[kind] == nil else { return }
+            guard self.showsInMenuBar, self.settings[kind].enabled else { return }
+            let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+            self.items[kind] = item
+            if let button = item.button {
+                button.imagePosition = .imageOnly
+                button.image = self.makeTwoLineImage(label: kind.displayName, value: "—")
+                button.target = self
+                button.action = #selector(self.openMainWindow)
+                button.toolTip = L("%@ 占用", kind.displayName)
+            }
+            if !item.isVisible { item.isVisible = true }
+            self.schedule(kind: kind, interval: self.settings[kind].refreshInterval)
+        }
+    }
+
+    private func hideItem(for kind: MenuBarMetricKind) {
+        timers[kind]?.invalidate()
+        timers.removeValue(forKey: kind)
+        renderedText.removeValue(forKey: kind)
+        guard let item = items.removeValue(forKey: kind) else { return }
+        DispatchQueue.main.async {
+            NSStatusBar.system.removeStatusItem(item)
+        }
     }
 
     private func removeItem(for kind: MenuBarMetricKind) {

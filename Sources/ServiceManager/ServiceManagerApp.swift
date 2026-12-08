@@ -50,6 +50,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusRebuildWorkItem: DispatchWorkItem?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        AppModel.appDelegate = self
         NotificationManager.shared.setup()
         applyDisplayMode()
     }
