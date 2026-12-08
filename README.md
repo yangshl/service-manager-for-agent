@@ -194,4 +194,4 @@ scripts/build.sh              Universal build + DMG packaging
 
 ## Accessing the internet freely subscription
 
-https://E821CC.mljsq.vip
+1 day free Unlimited data  https://E821CC.mljsq.vip
