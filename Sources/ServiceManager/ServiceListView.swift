@@ -5,6 +5,7 @@ struct ServiceListView: View {
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var store: ServiceStore
     @EnvironmentObject private var runtime: ServiceRuntime
+    @Environment(\.colorScheme) private var colorScheme
 
     let scope: SidebarSelection
 
@@ -70,6 +71,16 @@ struct ServiceListView: View {
         .searchable(text: $searchText, placement: .toolbar, prompt: Text(L("搜索服务名称、标识或命令")))
         .toolbar {
             ToolbarItemGroup(placement: .primaryAction) {
+                Button {
+                    model.toggleAppearance(currentlyDark: colorScheme == .dark)
+                } label: {
+                    Label(
+                        colorScheme == .dark ? L("浅色") : L("深色"),
+                        systemImage: colorScheme == .dark ? "sun.max" : "moon"
+                    )
+                }
+                .help(colorScheme == .dark ? L("切换到浅色外观") : L("切换到深色外观"))
+
                 Button {
                     for service in store.services {
                         runtime.refresh(service)

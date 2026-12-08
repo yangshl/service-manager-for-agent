@@ -89,6 +89,18 @@ struct SettingsView: View {
                 .pickerStyle(.radioGroup)
             }
 
+            Section(header: Text(L("外观"))) {
+                Picker(L("显示外观"), selection: Binding(
+                    get: { store.settings.appearance },
+                    set: { model.setAppearance($0) }
+                )) {
+                    ForEach(AppAppearance.allCases, id: \.self) { appearance in
+                        Text(L(appearance.displayName)).tag(appearance)
+                    }
+                }
+                .pickerStyle(.radioGroup)
+            }
+
             Section(header: Text(L("启动与退出"))) {
                 Toggle(L("开机自动启动应用"), isOn: $launchAtLogin)
                     .onChange(of: launchAtLogin) { _, newValue in

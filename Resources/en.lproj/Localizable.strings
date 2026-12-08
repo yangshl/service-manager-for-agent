@@ -329,3 +329,12 @@
 "隐藏" = "Hide";
 "面向 AI Agent 的 macOS 本地服务管家：把散落在终端里的本地服务集中注册，一键启停、异常自动重启，并统一查看 CPU、GPU、内存与运行时长，支持资源预警与 AI Agent 接入。" = "A local service manager for AI agents on macOS: register services scattered across terminals, start/stop with one click, auto-restart on failure, and view CPU, GPU, memory and uptime with resource alerts and AI agent integration.";
 "预警规则" = "Alert rules";
+
+/* Appearance */
+"外观" = "Appearance";
+"显示外观" = "Appearance";
+"跟随系统" = "System";
+"浅色" = "Light";
+"深色" = "Dark";
+"切换到浅色外观" = "Switch to light appearance";
+"切换到深色外观" = "Switch to dark appearance";

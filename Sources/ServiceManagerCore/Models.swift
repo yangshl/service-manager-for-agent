@@ -196,12 +196,30 @@ public enum AppLanguage: String, Codable, Sendable, CaseIterable {
 
 // MARK: - 设置
 
+/// 界面外观
+public enum AppAppearance: String, Codable, Sendable, CaseIterable {
+    /// 跟随系统
+    case system
+    case light
+    case dark
+
+    public var displayName: String {
+        switch self {
+        case .system: return "跟随系统"
+        case .light: return "浅色"
+        case .dark: return "深色"
+        }
+    }
+}
+
 public struct AppSettings: Codable, Hashable, Sendable {
     public var apiPort: Int
     public var stopServicesOnQuit: Bool
     public var displayMode: DisplayMode
     /// 界面显示语言
     public var language: AppLanguage
+    /// 界面外观
+    public var appearance: AppAppearance
     /// 主界面指标刷新间隔（秒）
     public var refreshInterval: Int
     /// 资源占用预警设置
@@ -214,6 +232,7 @@ public struct AppSettings: Codable, Hashable, Sendable {
         stopServicesOnQuit: Bool = true,
         displayMode: DisplayMode = .both,
         language: AppLanguage = .system,
+        appearance: AppAppearance = .system,
         refreshInterval: Int = 3,
         alert: AlertSettings = AlertSettings(),
         menuBarMetrics: MenuBarMetricsSettings = MenuBarMetricsSettings()
@@ -222,13 +241,14 @@ public struct AppSettings: Codable, Hashable, Sendable {
         self.stopServicesOnQuit = stopServicesOnQuit
         self.displayMode = displayMode
         self.language = language
+        self.appearance = appearance
         self.refreshInterval = refreshInterval
         self.alert = alert
         self.menuBarMetrics = menuBarMetrics
     }
 
     private enum CodingKeys: String, CodingKey {
-        case apiPort, stopServicesOnQuit, displayMode, language, refreshInterval, alert, menuBarMetrics
+        case apiPort, stopServicesOnQuit, displayMode, language, appearance, refreshInterval, alert, menuBarMetrics
     }
 
     public init(from decoder: Decoder) throws {
@@ -237,6 +257,7 @@ public struct AppSettings: Codable, Hashable, Sendable {
         stopServicesOnQuit = try c.decodeIfPresent(Bool.self, forKey: .stopServicesOnQuit) ?? true
         displayMode = try c.decodeIfPresent(DisplayMode.self, forKey: .displayMode) ?? .both
         language = try c.decodeIfPresent(AppLanguage.self, forKey: .language) ?? .system
+        appearance = try c.decodeIfPresent(AppAppearance.self, forKey: .appearance) ?? .system
         refreshInterval = try c.decodeIfPresent(Int.self, forKey: .refreshInterval) ?? 3
         alert = try c.decodeIfPresent(AlertSettings.self, forKey: .alert) ?? AlertSettings()
         menuBarMetrics = try c.decodeIfPresent(MenuBarMetricsSettings.self, forKey: .menuBarMetrics)

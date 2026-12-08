@@ -53,6 +53,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         AppModel.appDelegate = self
         NotificationManager.shared.setup()
         applyDisplayMode()
+        applyAppearance()
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
@@ -98,6 +99,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// 菜单栏指标设置变化后调用
     func applyMenuBarMetrics() {
         menuBarMetrics.apply()
+    }
+
+    /// 应用暗色 / 浅色外观
+    func applyAppearance() {
+        guard let model = AppModel.current else { return }
+        switch model.store.settings.appearance {
+        case .system:
+            NSApp.appearance = nil
+        case .light:
+            NSApp.appearance = NSAppearance(named: .aqua)
+        case .dark:
+            NSApp.appearance = NSAppearance(named: .darkAqua)
+        }
     }
 
     /// 界面语言切换后刷新菜单栏文案

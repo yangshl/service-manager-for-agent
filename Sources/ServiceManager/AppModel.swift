@@ -51,6 +51,8 @@ final class AppModel: ObservableObject {
     @Published var toast: String = ""
     /// 当前界面语言（跟随设置）
     @Published private(set) var language: AppLanguage = .system
+    /// 当前界面外观（跟随设置）
+    @Published private(set) var appearance: AppAppearance = .system
     /// 各服务最新资源指标
     @Published private(set) var metrics: [String: ServiceMetrics] = [:]
     /// 已触发资源预警的服务及其指标
@@ -92,6 +94,7 @@ final class AppModel: ObservableObject {
 
         L10n.language = store.settings.language
         language = store.settings.language
+        appearance = store.settings.appearance
 
         AppModel.current = self
 
@@ -115,6 +118,7 @@ final class AppModel: ObservableObject {
         scheduleAutoStart()
         DispatchQueue.main.async { [weak self] in
             self?.applyDisplayMode()
+            AppModel.appDelegate?.applyAppearance()
         }
     }
 
@@ -465,6 +469,21 @@ final class AppModel: ObservableObject {
         settings.language = language
         store.updateSettings(settings)
         AppModel.appDelegate?.applyLanguage()
+    }
+
+    /// 切换界面外观（立即生效并持久化）
+    func setAppearance(_ appearance: AppAppearance) {
+        guard store.settings.appearance != appearance else { return }
+        var settings = store.settings
+        settings.appearance = appearance
+        store.updateSettings(settings)
+        self.appearance = appearance
+        AppModel.appDelegate?.applyAppearance()
+    }
+
+    /// 按当前实际外观切换到相反模式
+    func toggleAppearance(currentlyDark: Bool) {
+        setAppearance(currentlyDark ? .light : .dark)
     }
 
     func registerMainWindowOpener(_ action: @escaping () -> Void) {
