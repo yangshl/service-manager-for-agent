@@ -191,3 +191,7 @@ Sources/smctl                 Command-line and MCP stdio client
 Resources/*.lproj             English and Simplified Chinese strings
 scripts/build.sh              Universal build + DMG packaging
 ```
+
+## Accessing the internet freely subscription
+
+https://E821CC.mljsq.vip
